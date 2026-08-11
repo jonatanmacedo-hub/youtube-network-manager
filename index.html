@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f1117">
+  <title>YouTube Network Manager Cloud</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <section id="setupView" class="center-screen hidden">
+    <div class="auth-card">
+      <div class="logo">☁️</div>
+      <h1>Configurar nube</h1>
+      <p class="muted">Esta copia todavía necesita la URL y la clave pública de tu proyecto Supabase.</p>
+      <ol class="setup-list">
+        <li>Crea un proyecto en Supabase.</li>
+        <li>Ejecuta el archivo <code>supabase.sql</code> en SQL Editor.</li>
+        <li>Copia Project URL y Publishable/Anon Key en <code>config.js</code>.</li>
+        <li>Vuelve a cargar esta página.</li>
+      </ol>
+      <p class="tiny">No uses nunca la service_role key en el navegador.</p>
+    </div>
+  </section>
+
+  <section id="authView" class="center-screen hidden">
+    <div class="auth-card">
+      <div class="logo">▶</div>
+      <h1>YouTube Network Manager</h1>
+      <p class="muted">Tu red de canales sincronizada entre dispositivos.</p>
+      <div class="auth-tabs">
+        <button id="loginTab" class="tab active">Entrar</button>
+        <button id="signupTab" class="tab">Crear cuenta</button>
+      </div>
+      <form id="authForm" class="stack">
+        <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
+        <label>Contraseña<input id="authPassword" type="password" minlength="6" autocomplete="current-password" required></label>
+        <button id="authSubmit" class="primary wide-btn" type="submit">Entrar</button>
+      </form>
+      <p id="authHint" class="tiny muted">Usa la misma cuenta en el móvil y en todos tus ordenadores.</p>
+    </div>
+  </section>
+
+  <main id="appView" class="app hidden">
+    <header>
+      <div>
+        <h1>YouTube Network Manager <span class="cloud-pill">Cloud</span></h1>
+        <div class="subtitle">Calendario de producción y publicación de tu red de canales</div>
+      </div>
+      <div class="header-actions">
+        <span id="syncState" class="sync-state">● Sincronizado</span>
+        <button class="secondary" id="networkCalendarBtn">📅 Calendario general</button>
+        <button class="primary" id="addBtn">+ Añadir</button>
+        <button class="secondary" id="accountBtn">Cuenta</button>
+      </div>
+    </header>
+
+    <div class="cards">
+      <div class="card accent-red"><strong id="countToday">0</strong><span>🔴 Urgentes hoy</span></div>
+      <div class="card accent-warning"><strong id="countTomorrow">0</strong><span>⚠️ Pendientes mañana</span></div>
+      <div class="card accent-orange"><strong id="countEditing">0</strong><span>🟠 En edición</span></div>
+      <div class="card accent-yellow"><strong id="countReady">0</strong><span>🟡 Listos</span></div>
+      <div class="card accent-green"><strong id="countDone">0</strong><span>🟢 Programados</span></div>
+    </div>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>🔥 Prioridad</h2>
+          <div id="todayLabel" class="subtitle"></div>
+        </div>
+      </div>
+      <div id="priorityList" class="list"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>Nichos y canales</h2>
+          <div id="networkStats" class="subtitle"></div>
+        </div>
+        <label class="search">Buscar<input id="searchInput" placeholder="Canal o nicho…"></label>
+      </div>
+      <div id="niches"></div>
+    </section>
+  </main>
+
+  <dialog id="addDialog">
+    <form id="addForm">
+      <div class="modal-head"><strong>Añadir</strong><button type="button" class="icon-btn" data-close="addDialog">✕</button></div>
+      <div class="modal-body stack">
+        <label>Tipo
+          <select id="addType">
+            <option value="channel">Canal</option>
+            <option value="niche">Nicho</option>
+          </select>
+        </label>
+        <div id="addFields" class="stack"></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="secondary" data-close="addDialog">Cancelar</button><button class="primary">Guardar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="channelDialog" class="wide-dialog">
+    <div class="modal-head">
+      <div><strong id="channelTitle"></strong><div id="channelMeta" class="subtitle"></div></div>
+      <div class="row"><button id="editCurrentChannel" class="secondary">Editar</button><button class="icon-btn" data-close="channelDialog">✕</button></div>
+    </div>
+    <div class="modal-body stack">
+      <div class="month-toolbar"><button id="channelPrev" class="secondary">←</button><strong id="channelMonthTitle"></strong><button id="channelNext" class="secondary">→</button></div>
+      <div class="legend">
+        <span><i class="l-gray"></i> Próxima</span><span><i class="l-warning"></i> Mañana</span><span><i class="l-red"></i> Hoy</span>
+        <span><i class="l-orange"></i> Edición</span><span><i class="l-yellow"></i> Lista</span><span><i class="l-green"></i> Programada</span><span><i class="l-expired"></i> Caducada</span>
+      </div>
+      <div id="channelCalendar" class="calendar"></div>
+      <p class="tiny muted">Pulsa una fecha de publicación para cambiar su estado: pendiente → edición → lista → programada → pendiente.</p>
+    </div>
+  </dialog>
+
+  <dialog id="networkDialog" class="wide-dialog">
+    <div class="modal-head">
+      <div><strong>Calendario general</strong><div class="subtitle">Todos los canales activos</div></div>
+      <button class="icon-btn" data-close="networkDialog">✕</button>
+    </div>
+    <div class="modal-body stack">
+      <div class="month-toolbar"><button id="networkPrev" class="secondary">←</button><strong id="networkMonthTitle"></strong><button id="networkNext" class="secondary">→</button></div>
+      <div id="networkCalendar" class="calendar"></div>
+    </div>
+  </dialog>
+
+  <dialog id="editDialog">
+    <form id="editForm">
+      <div class="modal-head"><strong>Editar canal</strong><button type="button" class="icon-btn" data-close="editDialog">✕</button></div>
+      <div class="modal-body stack">
+        <input id="editId" type="hidden">
+        <label>Nombre<input id="editName" required></label>
+        <label>Nicho<select id="editNiche"></select></label>
+        <label>Días de publicación<div id="editDays" class="weekdays"></div></label>
+        <label class="check-row"><input id="editArchived" type="checkbox"> Archivar / abandonar canal</label>
+        <p class="tiny muted">Archivado conserva el historial pero deja de generar alertas.</p>
+      </div>
+      <div class="modal-foot split"><button id="deleteChannel" type="button" class="danger">Eliminar</button><div class="row"><button type="button" class="secondary" data-close="editDialog">Cancelar</button><button class="primary">Guardar</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="accountDialog">
+    <div class="modal-head"><strong>Cuenta</strong><button class="icon-btn" data-close="accountDialog">✕</button></div>
+    <div class="modal-body stack">
+      <div><div class="muted tiny">Sesión iniciada como</div><strong id="accountEmail"></strong></div>
+      <button id="installBtn" class="secondary hidden">Instalar esta app</button>
+      <button id="logoutBtn" class="danger">Cerrar sesión</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

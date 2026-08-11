@@ -1,0 +1,9 @@
+{
+  "name": "YouTube Network Manager Cloud",
+  "short_name": "YT Network",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "description": "Calendario y control de producción para una red de canales de YouTube."
+}
